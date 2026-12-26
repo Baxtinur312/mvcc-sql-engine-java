@@ -26,7 +26,7 @@ A single-file (`MvccSqlEngine.java`), zero-dependency transactional relational S
 5. **MVCC & Serializable Snapshot Isolation (SSI)**
    - **Version Chains (`xmin` / `xmax`)**: every row slot maintains version history; snapshot visibility filters uncommitted, aborted, and post-snapshot concurrent transactions (preventing dirty reads, non-repeatable reads, and phantom reads).
    - **First-Committer-Wins**: detects concurrent write-write conflicts on row modification/deletion and aborts conflicting updates to prevent lost updates.
-   - **Cahill SSI Write-Skew Prevention**: tracks SIREAD row locks and SIREAD table/range predicate locks across concurrent overlapping transactions, builds the `rw`-antidependency conflict graph (`inConflicts` / `outConflicts`), and aborts on `COMMIT` whenever a dangerous structure (`T1 --rw--> T2 --rw--> T3`, including 2-cycles) would commit — preventing both classic Doctor On-Call Write Skew and Phantom-Insert Write Skew.
+   - **Cahill SSI Write-Skew Prevention**: tracks SIREAD row locks and SIREAD table/range predicate locks across concurrent overlapping transactions, builds the `rw`-antidependency conflict graph (`inConflicts` / `outConflicts`), and aborts on `COMMIT` whenever a dangerous structure (`T1 rw-> T2 rw-> T3`, including 2-cycles) would commit: preventing both classic Doctor On-Call Write Skew and Phantom-Insert Write Skew.
 
 ## Build & Run
 
@@ -91,5 +91,5 @@ All SQL, Optimizer, B+Tree, MVCC, and SSI tests PASSED!
 
 ## Directory Contents
 
-- `MvccSqlEngine.java` — Complete SQL engine + built-in verification & benchmark suite
-- `README.md` — Architecture overview and verified results
+- `MvccSqlEngine.java`: Complete SQL engine + built-in verification & benchmark suite
+- `README.md`: Architecture overview and verified results
