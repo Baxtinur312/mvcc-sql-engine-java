@@ -41,9 +41,7 @@ import java.util.concurrent.atomic.AtomicLong;
  */
 public final class MvccSqlEngine {
 
-    // =========================================================================
     // 1. Exceptions & Core Value / Type System
-    // =========================================================================
 
     public static class SqlException extends RuntimeException {
         private static final long serialVersionUID = 1L;
@@ -151,9 +149,7 @@ public final class MvccSqlEngine {
         return val instanceof Boolean b && b;
     }
 
-    // =========================================================================
     // 2. Generic B+Tree Index (Configurable Order, Node Splits, Linked Leaves)
-    // =========================================================================
 
     public static final class BPlusTree<K extends Comparable<K>, V> {
         private final int maxKeys;
@@ -328,9 +324,7 @@ public final class MvccSqlEngine {
         public synchronized long size() { return entryCount; }
     }
 
-    // =========================================================================
     // 3. SQL Lexer & Recursive-Descent Parser + AST
-    // =========================================================================
 
     enum TokenType {
         IDENT, INT_LIT, DOUBLE_LIT, STRING_LIT,
@@ -496,7 +490,6 @@ public final class MvccSqlEngine {
         }
     }
 
-    // --- AST Definitions ---
 
     sealed interface Stmt permits CreateTableStmt, CreateIndexStmt, InsertStmt, UpdateStmt,
             DeleteStmt, SelectStmt, ExplainStmt, TxStmt {}
@@ -856,9 +849,7 @@ public final class MvccSqlEngine {
         }
     }
 
-    // =========================================================================
     // 4. Storage Layer, MVCC Version Chains, and SSI Transaction Manager
-    // =========================================================================
 
     static final class RowVersion {
         final long xmin;
@@ -1195,9 +1186,7 @@ public final class MvccSqlEngine {
         }
     }
 
-    // =========================================================================
     // 5. Tuple, Schema, and Expression Evaluator
-    // =========================================================================
 
     static final class Tuple {
         final Object[] values;
@@ -1316,9 +1305,7 @@ public final class MvccSqlEngine {
         };
     }
 
-    // =========================================================================
     // 6. Volcano Iterator Execution Operators
-    // =========================================================================
 
     interface Operator {
         void open();
@@ -1981,9 +1968,7 @@ public final class MvccSqlEngine {
         return null;
     }
 
-    // =========================================================================
     // 7. Cost-Based Query Optimizer (Predicate Pushdown, Index & Join Selection)
-    // =========================================================================
 
     static final class QueryOptimizer {
         private final Map<String, Table> catalog;
@@ -2362,9 +2347,7 @@ public final class MvccSqlEngine {
         }
     }
 
-    // =========================================================================
     // 8. Database Session & Execution Engine
-    // =========================================================================
 
     public record QueryResult(List<String> columns, List<Object[]> rows, String message) {
         public int rowCount() { return rows.size(); }
@@ -2649,9 +2632,7 @@ public final class MvccSqlEngine {
         }
     }
 
-    // =========================================================================
     // 9. Built-in Verification & Benchmark Suite
-    // =========================================================================
 
     private static void check(boolean cond, String msg) {
         if (!cond) throw new AssertionError("ASSERTION FAILED: " + msg);
@@ -2854,7 +2835,6 @@ public final class MvccSqlEngine {
     private static void testAcidMvccSsi() {
         System.out.println("=== [Test 4] ACID / MVCC / Serializable Snapshot Isolation (SSI) Suite ===");
 
-        // --- 4a. Dirty Reads Prevented ---
         {
             Database db = new Database();
             db.execute("CREATE TABLE accounts (id INT PRIMARY KEY, balance INT)");
@@ -2877,7 +2857,6 @@ public final class MvccSqlEngine {
             System.out.println("  4a. Dirty Reads Prevented: PASS (uncommitted 9999 hidden, rollback restored 1000)");
         }
 
-        // --- 4b. Non-Repeatable Reads & Phantom Reads Prevented ---
         {
             Database db = new Database();
             db.execute("CREATE TABLE inventory (id INT PRIMARY KEY, qty INT)");
@@ -2910,7 +2889,6 @@ public final class MvccSqlEngine {
             System.out.println("  4b. Non-Repeatable & Phantom Reads Prevented: PASS (T1 snapshot isolated: qty=50, count=2)");
         }
 
-        // --- 4c. Lost Updates (First-Committer-Wins Write-Write Conflict) Aborted ---
         {
             Database db = new Database();
             db.execute("CREATE TABLE accounts (id INT PRIMARY KEY, balance INT)");
@@ -2942,7 +2920,6 @@ public final class MvccSqlEngine {
             System.out.println("  4c. Lost Update (Write-Write Conflict) Prevented: PASS (T2 aborted via First-Committer-Wins, balance=1200)");
         }
 
-        // --- 4d. Classic Doctor On-Call Write Skew Detected & Aborted by SSI! ---
         {
             Database db = new Database();
             db.execute("CREATE TABLE doctors (id INT PRIMARY KEY, name TEXT, on_call BOOLEAN)");
@@ -2988,7 +2965,6 @@ public final class MvccSqlEngine {
             System.out.println("      Invariant preserved: remaining on_call = " + remainingOnCall + " (" + who + ")");
         }
 
-        // --- 4e. Predicate-Insert Write Skew Prevented by SSI SIREAD Predicate Locks ---
         {
             Database db = new Database();
             db.execute("CREATE TABLE bookings (id INT PRIMARY KEY, room INT, slot INT)");
